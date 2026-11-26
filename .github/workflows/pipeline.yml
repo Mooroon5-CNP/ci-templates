@@ -437,8 +437,8 @@ jobs:
         id: auth
         uses: google-github-actions/auth@v2
         with:
-          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
-          service_account: ${{ vars.GCP_SA_EMAIL }}
+          workload_identity_provider: projects/188812170631/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          service_account: github-ci-sa@cnp-terraform-515922.iam.gserviceaccount.com
           token_format: access_token
 
       - uses: docker/setup-buildx-action@v3
@@ -447,7 +447,7 @@ jobs:
         if: inputs.target_cloud != 'aws'
         uses: docker/login-action@v3
         with:
-          registry: ${{ vars.REGISTRY_URL }}
+          registry: europe-west9-docker.pkg.dev/cnp-terraform-515922/cnp-registry
           username: oauth2accesstoken
           password: ${{ steps.auth.outputs.access_token }}
 
@@ -498,7 +498,7 @@ jobs:
       - name: Compute image refs
         run: |
           TARGET_CLOUD="${{ inputs.target_cloud }}"
-          GCP_REGISTRY="${{ vars.REGISTRY_URL }}"
+          GCP_REGISTRY="europe-west9-docker.pkg.dev/cnp-terraform-515922/cnp-registry"
           ECR_REGISTRY="626278345026.dkr.ecr.eu-west-3.amazonaws.com"
           IMAGE_REF=""
           CACHE_REF=""
@@ -568,15 +568,15 @@ jobs:
         id: auth
         uses: google-github-actions/auth@v2
         with:
-          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
-          service_account: ${{ vars.GCP_SA_EMAIL }}
+          workload_identity_provider: projects/188812170631/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          service_account: github-ci-sa@cnp-terraform-515922.iam.gserviceaccount.com
           token_format: access_token
 
       - name: Authenticate Docker to Artifact Registry
         if: inputs.target_cloud != 'aws'
         uses: docker/login-action@v3
         with:
-          registry: ${{ vars.REGISTRY_URL }}
+          registry: europe-west9-docker.pkg.dev/cnp-terraform-515922/cnp-registry
           username: oauth2accesstoken
           password: ${{ steps.auth.outputs.access_token }}
 
@@ -596,7 +596,7 @@ jobs:
       - name: Compute scan ref
         run: |
           TARGET_CLOUD="${{ inputs.target_cloud }}"
-          GCP_REGISTRY="${{ vars.REGISTRY_URL }}"
+          GCP_REGISTRY="europe-west9-docker.pkg.dev/cnp-terraform-515922/cnp-registry"
           ECR_REGISTRY="626278345026.dkr.ecr.eu-west-3.amazonaws.com"
           if [ "$TARGET_CLOUD" != "aws" ]; then
             SCAN_REF="${GCP_REGISTRY}/${{ inputs.app_name }}:${{ github.sha }}"
@@ -655,8 +655,8 @@ jobs:
         if: inputs.target_cloud != 'aws'
         uses: google-github-actions/auth@v2
         with:
-          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
-          service_account: ${{ vars.GCP_SA_EMAIL }}
+          workload_identity_provider: projects/188812170631/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          service_account: github-ci-sa@cnp-terraform-515922.iam.gserviceaccount.com
 
       - name: Remove vulnerable image from Artifact Registry
         if: inputs.target_cloud != 'aws'
@@ -664,7 +664,7 @@ jobs:
           APP_NAME: ${{ inputs.app_name }}
           TAG: ${{ github.sha }}
         run: |
-          IMAGE="${{ vars.REGISTRY_URL }}/${APP_NAME}:${TAG}"
+          IMAGE="europe-west9-docker.pkg.dev/cnp-terraform-515922/cnp-registry/${APP_NAME}:${TAG}"
           echo "[cleanup] image to remove: ${IMAGE}"
 
           if gcloud artifacts docker images delete "${IMAGE}" --quiet; then
@@ -707,7 +707,7 @@ jobs:
           CONFIG_REPO_URL: ${{ inputs.config_repo_url }}
           APP_NAME: ${{ inputs.app_name }}
           COMMIT_SHA: ${{ github.sha }}
-          REGISTRY_URL: ${{ vars.REGISTRY_URL }}
+          REGISTRY_URL: europe-west9-docker.pkg.dev/cnp-terraform-515922/cnp-registry
         run: |
           for var in CONFIG_REPO_TOKEN COMMIT_SHA APP_NAME CONFIG_REPO_URL; do
             eval "val=\$$var"
@@ -768,7 +768,7 @@ jobs:
           CONFIG_REPO_URL: ${{ inputs.config_repo_url }}
           APP_NAME: ${{ inputs.app_name }}
           COMMIT_SHA: ${{ github.sha }}
-          REGISTRY_URL: ${{ vars.REGISTRY_URL }}
+          REGISTRY_URL: europe-west9-docker.pkg.dev/cnp-terraform-515922/cnp-registry
         run: |
           for var in CONFIG_REPO_TOKEN COMMIT_SHA APP_NAME CONFIG_REPO_URL; do
             eval "val=\$$var"
@@ -822,7 +822,7 @@ jobs:
           CONFIG_REPO_URL: ${{ inputs.config_repo_url }}
           APP_NAME: ${{ inputs.app_name }}
           COMMIT_SHA: ${{ github.sha }}
-          REGISTRY_URL: ${{ vars.REGISTRY_URL }}
+          REGISTRY_URL: europe-west9-docker.pkg.dev/cnp-terraform-515922/cnp-registry
         run: |
           for var in CONFIG_REPO_TOKEN COMMIT_SHA APP_NAME CONFIG_REPO_URL; do
             eval "val=\$$var"
